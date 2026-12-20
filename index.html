@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buku Anak Nusantara</title>
+<meta name="description" content="Tiga buku cerita bergambar interaktif untuk anak: Borobudur, candi-candi Jawa Tengah, dan Jalur Rempah.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#bfe6fb">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--ink:#2a2145;--ink2:#5b5274;--line:#1f1b2d;--rust:#b8371c;--bg:#bfe6fb;color-scheme:light}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;padding-block:max(20px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-weight:800;font-size:clamp(34px,10vw,48px);line-height:1;margin:8px 0 0;color:var(--rust);text-align:center;text-wrap:balance}
+.sub{margin:0;text-align:center;font-weight:700;color:var(--ink2)}
+.list{display:flex;flex-direction:column;gap:14px;margin:6px 0 0;padding:0;list-style:none}
+.card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;background:var(--c);border:4px solid var(--line);border-radius:24px;padding:16px 18px}
+.card:active{transform:scale(.98)}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.tx{flex:1;min-width:0}
+.tx h2{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-weight:800;font-size:clamp(22px,6.4vw,28px);line-height:1.1;margin:0}
+.tx p{margin:4px 0 0;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink2)}
+.go{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:#fff;display:grid;place-items:center}
+.go svg{width:22px;height:22px;stroke:var(--line);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.install{align-self:center;border:3px solid var(--line);background:var(--rust);color:#fff;font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-weight:800;font-size:18px;padding:8px 24px 6px;border-radius:99px;cursor:pointer}
+.install[hidden]{display:none!important}
+.tip{margin:0;text-align:center;font-size:14px;font-weight:700;color:var(--ink2)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Buku Anak Nusantara</h1>
+  <p class="sub">Pilih bukunya, lalu geser halamannya!</p>
+  <ul class="list">
+    <li><a class="card" style="--c:#fff4d6" href="borobudur.html">
+      <div class="tx"><h2>Petualangan Borobudur</h2><p>Bersama Bima dan Sari mengenal candi batu terbesar.</p></div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a></li>
+    <li><a class="card" style="--c:#ffe3dc" href="harta-karun.html">
+      <div class="tx"><h2>Berburu Harta Karun Candi</h2><p>Mewarnai, menggambar, labirin, dan menghubungkan titik.</p></div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a></li>
+    <li><a class="card" style="--c:#d6f8e8" href="rempah.html">
+      <div class="tx"><h2>Petualangan Jalur Rempah</h2><p>Berlayar mencari cengkih, pala, lada, dan teman-temannya.</p></div>
+      <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></a></li>
+  </ul>
+  <button class="install" id="install" type="button" hidden>Pasang aplikasi</button>
+  <p class="tip" id="tip">Di Chrome: ketuk menu ⋮, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>
+</main>
+<script>
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+  var ev=null,b=document.getElementById('install');
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false});
+  b.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.finally(function(){ev=null;b.hidden=true})});
+  window.addEventListener('appinstalled',function(){b.hidden=true;document.getElementById('tip').hidden=true});
+  if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){document.getElementById('tip').hidden=true}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Berburu Harta Karun Candi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Buku mewarnai dan menggambar digital untuk anak: Bima dan Sari berburu harta karun di candi Borobudur, Mendut, Prambanan, Ratu Boko. Geser halaman, ketuk gambar untuk mewarnai, menghitung, melengkapi gambar, labirin, dan menghubungkan titik. Mirip game storybook. Bahasa Indonesia.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: satu halaman penuh per layar, digeser ke samping. Setiap halaman punya warna latar sendiri seperti di bukunya,
+   ilustrasi dalam kartu berbingkai tebal, lalu dua balon dialog Bima (biru) dan Sari (pink). */
+:root{
+  --ink:#2a2145;
+  --ink2:#5b5274;
+  --line:#1f1b2d;
+  --paper:#ffffff;
+  --blue:#3fa5ee;
+  --pink:#ff7aa8;
+  --rust:#b8371c;
+  --gold:#f2c14e;
+  --bg:#bfe6fb;
+  --f-display:"Baloo 2","Nunito",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);transition:background .5s ease;overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding-block:10px 6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.track{flex:1;height:10px;border-radius:99px;background:rgba(42,33,69,.15);overflow:hidden}
+.track i{display:block;height:100%;width:7%;border-radius:99px;background:var(--rust);transition:width .4s ease}
+#cnt{font-family:var(--f-display);font-weight:800;font-size:15px;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.ibtn{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);background:var(--paper);display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.ibtn svg{width:18px;height:18px;stroke:var(--line);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;background:var(--pbg)}
+.inner{box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;padding-block:8px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+
+.ph h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.art{position:relative;background:var(--paper);border:4px solid var(--line);border-radius:26px;overflow:hidden}
+.art.bare{background:transparent;border:0;border-radius:0;overflow:visible}
+.art svg{display:block;width:100%;height:auto;stroke:var(--line);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;-webkit-tap-highlight-color:transparent}
+.art svg .n{stroke:none}
+.art svg text{stroke:none}
+.c,.ct{transform-box:fill-box;transform-origin:center}
+.art svg .c,.art svg .ct,.art svg .plant{cursor:pointer}
+.art svg .tap{animation:tap .35s ease !important}
+.art svg .bg.tap{animation:none !important}
+.badge{pointer-events:none;animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:center}
+.badge text{font-family:var(--f-display);font-weight:800;fill:var(--ink)}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%) scale(.85);background:var(--ink);color:#fff;font-weight:800;font-size:15px;padding:7px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+.hint{align-self:center;margin:0;font-size:14px;font-weight:800;color:var(--ink2);background:rgba(255,255,255,.7);padding:6px 14px;border-radius:99px;text-align:center}
+.breathchip{position:relative;display:block;width:11em;height:1.5em;padding:6px 14px;box-sizing:content-box}
+.breathchip span{position:absolute;inset:6px 0 auto 0;text-align:center}
+.breathchip .b{opacity:0}
+.page.active .breathchip .a{animation:fadeA 8s ease-in-out infinite}
+.page.active .breathchip .b{animation:fadeB 8s ease-in-out infinite}
+
+.row{display:flex;align-items:flex-end;gap:10px}
+.row.sari{flex-direction:row-reverse}
+.char{stroke:var(--line);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;overflow:visible;width:62px;height:auto;flex:none}
+.char .arm{display:none;transform-origin:72px 100px}
+.char.wave .arm{display:block}
+.page.active .char.wave .arm{animation:armwave .55s ease-in-out infinite alternate}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.sari .blink{animation-delay:1.4s}
+.page.active .bima .char{animation:hop .5s ease var(--cd,300ms) 3 both}
+.page.active .sari .char{animation:hop .5s ease var(--cd,1200ms) 3 both}
+.bubble{flex:1;min-width:0;box-sizing:border-box;background:var(--paper);border:3px solid var(--blue);border-radius:22px;padding:12px 16px;font-size:clamp(16px,4.4vw,19px);font-weight:700;line-height:1.5}
+.sari .bubble{border-color:var(--pink)}
+.page.active .bubble{animation:bubblePop .4s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--bd,0ms)}
+.w{display:inline-block}
+.w b{font-weight:800;color:var(--rust)}
+.page.active .w{animation:wordIn .32s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i) * 55ms + 350ms)}
+input.blank{font:inherit;font-weight:800;color:var(--rust);background:transparent;border:0;border-bottom:3px dashed var(--ink2);border-radius:0;width:9ch;min-width:5ch;max-width:100%;padding:0 2px;text-align:center}
+input.blank::placeholder{color:var(--ink2);opacity:.55;font-weight:700}
+input.blank:focus{border-bottom-style:solid;border-bottom-color:var(--blue)}
+
+.kicker{margin:0;text-align:center;font-weight:800;letter-spacing:.16em;font-size:13px;color:var(--ink)}
+.cover-title{margin:0;text-align:center;font-family:var(--f-display);font-weight:800;font-size:clamp(36px,11vw,54px);line-height:1;color:var(--rust);text-wrap:balance}
+.trio{display:flex;align-items:flex-end;gap:8px}
+.trio .bubble{text-align:center;border-color:var(--line)}
+.owner{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:18px;padding:10px 16px;font-weight:700}
+.owner label{flex:none}
+.owner input{flex:1;min-width:0;font:inherit;font-weight:800;color:var(--rust);border:0;border-bottom:3px dashed var(--ink2);background:transparent;padding:2px 4px}
+.owner input:focus{border-bottom-style:solid;border-bottom-color:var(--blue)}
+.btn{align-self:center;border:3px solid var(--line);background:var(--rust);color:#fff;font-family:var(--f-display);font-weight:800;font-size:20px;padding:8px 26px 6px;border-radius:99px;cursor:pointer}
+.btn.ghost{background:var(--paper);color:var(--ink);font-size:17px}
+.swipe{display:inline-block;margin-left:6px}
+.page.active .swipe{animation:nudge 1s ease-in-out infinite alternate}
+.end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.end p{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(26px,7vw,34px);line-height:1.1}
+
+.bottom{display:flex;align-items:center;justify-content:center;gap:8px;padding-block:8px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);background:var(--paper);display:grid;place-items:center;flex:none;cursor:pointer;padding:0}
+.nav svg{width:22px;height:22px;stroke:var(--line);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav:disabled{opacity:.35;cursor:default}
+.pal{display:flex;gap:5px;background:var(--paper);border:3px solid var(--line);border-radius:99px;padding:5px 8px;min-width:0}
+.sw{flex:1 1 0;min-width:14px;max-width:26px;aspect-ratio:1;height:auto;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.12)}
+
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+
+/* gerak dekoratif hanya berjalan di halaman yang sedang dibuka */
+.page.active .rise{animation:rise .7s cubic-bezier(.2,1.3,.4,1) both;animation-delay:var(--d,0ms)}
+.page.active .drift{animation:drift 7s ease-in-out infinite alternate}
+.page.active .spin{animation:spin 16s linear infinite}
+.twinkle{transform-box:fill-box;transform-origin:center}
+.page.active .twinkle{animation:twinkle 2.4s ease-in-out infinite}
+.page.active .bob{animation:bob 2.8s ease-in-out infinite}
+.fb{transform-box:fill-box;transform-origin:center}
+.page.active .flap{animation:flapw .3s ease-in-out infinite alternate}
+.page.active .birdfly{animation:fly 11s linear infinite}
+.page.active .sway{animation:sway 2.6s ease-in-out infinite alternate;transform-origin:0px 40px}
+.page.active .swimx{animation:swimx 8s ease-in-out infinite alternate}
+.page.active .flipx{animation:flipx 16s steps(1,end) infinite}
+.page.active .bub{animation:bubup 3.2s ease-in infinite}
+.page.active .walk{animation:walk 2.4s ease-in-out infinite alternate}
+.page.active .trunk{animation:trunk 1.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:12% 8%}
+.page.active .ear{animation:ear .6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:88% 10%}
+.page.active .bobship{animation:shipbob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+.page.active .flag{animation:flagw .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 50%}
+.page.active .waveA{animation:wv 3.4s linear infinite}
+.page.active .waveB{animation:wv 5.2s linear infinite reverse}
+.page.active .halo{animation:halo 8s ease-in-out infinite}
+.page.active .ripple{animation:ripple 2.6s ease-in-out infinite;animation-delay:var(--d,0ms);transform-box:fill-box;transform-origin:center}
+.page.active .drop{animation:dropin 1.1s ease-out .7s both}
+.page.active .lift{animation:lift 4s ease-in-out infinite}
+.page.active .beat{animation:beat 1.1s ease-in-out infinite}
+.page.active .write{animation:write .5s ease-in-out infinite alternate}
+.page.active .ballfly{animation:ball 3.2s ease-in infinite}
+.page.active .zzz{animation:zzz 3s ease-out infinite}
+.awake .zzz{display:none}
+.eyes-o{display:none}
+.awake .eyes-c{display:none}
+.awake .eyes-o{display:block}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:growUp .6s cubic-bezier(.3,1.6,.5,1) both}
+
+@keyframes wordIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes bubblePop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes armwave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes nudge{from{transform:translateX(0)}to{transform:translateX(7px)}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{0%,100%{opacity:.5;transform:scale(.5) rotate(0deg)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes flapw{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+@keyframes fly{0%{transform:translate(-70px,0)}50%{transform:translate(230px,-16px)}100%{transform:translate(540px,0)}}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes swimx{from{transform:translateX(0)}to{transform:translateX(170px)}}
+@keyframes flipx{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes bubup{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-60px);opacity:0}}
+@keyframes walk{from{transform:translate(-12px,0)}to{transform:translate(10px,-4px)}}
+@keyframes trunk{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+@keyframes ear{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+@keyframes shipbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes flagw{from{transform:scaleX(1) skewY(0deg)}to{transform:scaleX(.8) skewY(-7deg)}}
+@keyframes wv{to{transform:translateX(calc(var(--len) * -1))}}
+@keyframes halo{0%,100%{transform:scale(.93)}50%{transform:scale(1.07)}}
+@keyframes fadeA{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes fadeB{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+@keyframes ripple{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes dropin{0%{opacity:0;transform:translateY(-110px)}55%{opacity:1;transform:translateY(8px)}80%{transform:translateY(-4px)}100%{opacity:1;transform:none}}
+@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(40px)}}
+@keyframes beat{0%,100%{transform:scale(.93)}50%{transform:scale(1.08)}}
+@keyframes write{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes ball{0%{transform:translate(0,0);opacity:1}35%{transform:translate(45px,-46px)}65%{transform:translate(95px,-18px)}82%{transform:translate(105px,22px);opacity:1}100%{transform:translate(105px,30px);opacity:0}}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(14px,-30px)}}
+@keyframes growUp{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes tap{50%{transform:scale(1.07)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fall{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+.art.nt{touch-action:none}
+.ghost .c{fill:rgba(255,255,255,.02) !important;stroke-dasharray:7 6;opacity:.75}
+.ghost{cursor:pointer;animation:gp 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gp{50%{opacity:.5}}
+.reveal{animation:growUp .5s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
+.page.active .cross{animation:cross 6s ease-in-out infinite alternate}
+@keyframes cross{from{transform:translateX(0)}to{transform:translateX(190px)}}
+.lid{transform-box:fill-box;transform-origin:0 100%;transition:transform .4s}
+.open .lid{transform:rotate(-50deg)}
+.shk{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dot,.card{cursor:pointer}
+.chk{display:none}.on .chk{display:block}
+</style>
+
+<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#bfe6fb">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="track" aria-hidden="true"><i id="bar"></i></div>
+    <span id="cnt">1/14</span>
+    <button class="ibtn" id="reset" type="button" aria-label="Ulangi warna halaman ini" title="Ulangi warna halaman ini">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>
+    </button>
+  </div>
+  <main class="pages" id="pages" aria-label="Halaman cerita"></main>
+  <nav class="bottom" aria-label="Navigasi dan warna">
+    <button class="nav" id="prev" type="button" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="pal" id="pal" role="group" aria-label="Pilih warna"></div>
+    <button class="nav" id="next" type="button" aria-label="Halaman berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var store={
+  get:function(k){try{return localStorage.getItem('berburu.'+k)}catch(e){return null}},
+  set:function(k,v){try{localStorage.setItem('berburu.'+k,v)}catch(e){}}
+};
+
+/* ---------- warna ---------- */
+var COLORS=[['Merah','#ee5b46'],['Oranye','#f08a3c'],['Kuning','#ffd23f'],['Hijau','#62b848'],['Biru','#3fa5ee'],['Ungu','#9b7fd6'],['Pink','#ff7aa8'],['Cokelat','#a8683a']];
+var color=COLORS[0][1];
+var SK='#bfe6fb',G1='#a9a3b8',G2='#bdb7ca',G3='#d9d5e6',GOLD='#e8c070',ORG='#e49150',GRN='#7fd05c',SKIN='#f4c28f',BRN='#c9965f',INK='#1f1b2d',ELE='#a9b4c8';
+
+/* ---------- pembantu gambar ---------- */
+function svg(label,body,vb){return '<svg viewBox="'+(vb||'0 0 460 290')+'" role="img" aria-label="'+label+'" xmlns="'+NS+'">'+body+'</svg>'}
+function bg(f,h){return '<rect class="c bg n" width="460" height="'+(h||290)+'" fill="'+f+'"/>'}
+function cloud(x,y,s,d){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><g class="drift" style="animation-delay:'+(d||0)+'s"><path class="c" fill="#fff" d="M-20 14 Q-34 14 -32 2 Q-30 -10 -16 -8 Q-12 -26 8 -24 Q24 -30 32 -14 Q50 -14 48 4 Q48 14 36 14Z"/></g></g>'}
+function sun(x,y,r){
+  var rays='';for(var k=0;k<8;k++){rays+='<line x1="0" y1="'+(-r-8)+'" x2="0" y2="'+(-r-18)+'" transform="rotate('+(k*45)+')" stroke="#ffb703" stroke-width="5"/>'}
+  return '<g transform="translate('+x+' '+y+')"><g class="spin">'+rays+'</g><circle class="c" r="'+r+'" fill="#ffd23f"/></g>';
+}
+function spark(x,y,s,d){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path class="twinkle n" style="animation-delay:'+d+'s" fill="#ffe27a" d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6Z"/></g>'}
+function bird(x,y,delay){return '<g class="birdfly" style="animation-delay:'+(delay||0)+'s"><g transform="translate('+x+' '+y+')"><g class="flap fb"><path fill="#fff" stroke-width="2.5" d="M-20 0 Q-10 -13 0 0 Q10 -13 20 0 Q10 -5 0 5 Q-10 -5 -20 0Z"/></g></g></g>'}
+function rise(i,inner,base){return '<g class="rise" style="--d:'+((base||0)+i*150)+'ms">'+inner+'</g>'}
+function temple(x,y,s,d0){
+  var d=d0||0;
+  return '<g transform="translate('+x+' '+y+') scale('+s+')">'+
+   rise(0,'<rect class="c" x="-150" y="-30" width="300" height="30" fill="'+G1+'"/>',d)+
+   rise(1,'<rect class="c" x="-125" y="-60" width="250" height="30" fill="'+G2+'"/>',d)+
+   rise(2,'<rect class="c" x="-100" y="-90" width="200" height="30" fill="'+G1+'"/>',d)+
+   rise(3,'<rect class="c" x="-75" y="-120" width="150" height="30" fill="'+G2+'"/>',d)+
+   rise(4,'<polygon class="c" points="-22,0 22,0 12,-120 -12,-120" fill="'+ORG+'"/>',d)+
+   rise(5,'<path class="c" d="M-64 -120 Q-64 -148 -49 -148 Q-34 -148 -34 -120Z" fill="'+G3+'"/><path class="c" d="M34 -120 Q34 -148 49 -148 Q64 -148 64 -120Z" fill="'+G3+'"/>',d)+
+   rise(6,'<path class="c" d="M-27 -120 Q-27 -168 0 -168 Q27 -168 27 -120Z" fill="'+GOLD+'"/>',d)+
+   rise(7,'<polygon class="c" points="-6,-166 0,-198 6,-166" fill="'+GOLD+'"/>',d)+
+  '</g>';
+}
+function wave(y,amp,len,fill,cls){
+  var n=Math.ceil(460/len)+2,d='M0 '+y,i;
+  for(i=0;i<n;i++){d+=' q '+(len/4)+' '+(-amp)+' '+(len/2)+' 0 t '+(len/2)+' 0'}
+  d+=' L'+(n*len)+' 300 L0 300Z';
+  return '<g class="'+cls+'" style="--len:'+len+'px"><path class="c" fill="'+fill+'" d="'+d+'"/></g>';
+}
+
+/* ---------- tokoh ---------- */
+function chr(kind,extra){
+  var sari=kind==='sari',shirt=sari?'#ff7aa8':'#3fa5ee';
+  return '<svg class="char '+kind+' '+(extra||'')+'" viewBox="-6 0 112 124" aria-hidden="true" xmlns="'+NS+'">'+
+   (sari?'<circle cx="11" cy="38" r="13" fill="#4a2a1a" stroke="none"/><circle cx="89" cy="38" r="13" fill="#4a2a1a" stroke="none"/>':'')+
+   '<g class="arm"><path d="M72 100 Q93 92 95 66" fill="none" stroke-width="16"/><path d="M72 100 Q93 92 95 66" fill="none" stroke="'+shirt+'" stroke-width="9"/><circle cx="95" cy="62" r="8" fill="#f4c28f"/></g>'+
+   '<path d="M20 124 Q20 82 50 80 Q80 82 80 124Z" fill="'+shirt+'"/>'+
+   '<circle cx="50" cy="44" r="31" fill="#f4c28f"/>'+
+   '<path d="M19 44 Q15 11 50 11 Q85 11 81 44 Q66 25 50 29 Q34 25 19 44Z" fill="#4a2a1a" stroke="none"/>'+
+   '<circle class="blink" cx="38" cy="48" r="4.6" fill="#1f1b2d" stroke="none"/><circle class="blink" cx="62" cy="48" r="4.6" fill="#1f1b2d" stroke="none"/>'+
+   '<circle cx="27" cy="58" r="6" fill="#f08a80" stroke="none"/><circle cx="73" cy="58" r="6" fill="#f08a80" stroke="none"/>'+
+   '<path d="M40 60 Q50 70 60 60" fill="none" stroke-width="3.5"/></svg>';
+}
+
+
+function R(x,y,w,h,f,x2){return '<rect class="c" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(x2||'')+'/>'}
+function ctg(x,y,r,i){return '<g class="ct" data-bx="'+x+'" data-by="'+y+'" data-br="'+(r||10)+'">'+i+'</g>'}
+function gh(k,i,t){var g='<g class="act ghost" data-k="'+k+'">'+i+'</g>';return t?'<g transform="'+t+'">'+g+'</g>':g}
+function chest(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')"><g class="act" data-k="chest">'+R(-70,-60,140,60,'#a8683a')+'<g class="lid"><path class="c" fill="#c9843e" d="M-70 -60 Q-70 -105 0 -105 Q70 -105 70 -60Z"/></g>'+R(-70,-40,140,8,GOLD)+R(-9,-50,18,22,GOLD)+'</g></g>'}
+function stp(x,y,f){return '<path class="c" fill="'+f+'" d="M'+(x-17)+' '+y+' Q'+(x-17)+' '+(y-30)+' '+x+' '+(y-30)+' Q'+(x+17)+' '+(y-30)+' '+(x+17)+' '+y+'Z"/><polygon class="c" fill="'+GOLD+'" points="'+(x-4)+','+(y-30)+' '+x+','+(y-45)+' '+(x+4)+','+(y-30)+'"/>'}
+function lf(x,y,r){return ctg(x,y,9,'<path class="c" fill="#a8d98c" transform="translate('+x+' '+y+') rotate('+r+')" d="M0 -16 Q14 -4 0 16 Q-14 -4 0 -16Z"/>')}
+function tow(x,s,top){var o='',j,w=[76,62,48,34];for(j=0;j<4;j++)o+=R(x-w[j]*s/2,262-(j+1)*28*s,w[j]*s,28*s,j%2?G2:G1);var y=262-112*s;return o+gh('g','<polygon class="c" fill="'+ORG+'" points="'+(x-17*s)+','+y+' '+x+','+(y-62*s)+' '+(x+17*s)+','+y+'"/>')}
+function grd(){return R(-34,-10,68,100,G3)+'<circle class="c" cx="0" cy="-42" r="32" fill="'+G2+'"/><circle class="n" cx="-12" cy="-48" r="5" fill="#fff"/><circle class="n" cx="12" cy="-48" r="5" fill="#fff"/><path class="c" fill="#4a2a1a" d="M-22 -28 Q0 -14 22 -28 Q0 -36 -22 -28Z"/>'+R(-52,20,18,70,BRN)}
+function twin(x){return R(x-60,222,120,40,G1)+R(x-40,178,80,44,G2)+R(x-26,150,52,28,G1)+'<polygon class="c" fill="'+ORG+'" points="'+(x-34)+',178 '+x+',110 '+(x+34)+',178"/>'+R(x-9,236,18,26,INK)}
+function artCover(){return svg('Candi dan peti harta karun',bg(SK,300)+sun(70,64,26)+cloud(375,72,1.1)+cloud(235,36,.6,1.8)+'<path class="c" fill="'+GRN+'" d="M0 270 Q120 240 230 258 T460 246 L460 300 L0 300Z"/>'+temple(200,274,.9,200)+chest(370,282,.8)+spark(262,70,.55,.2)+spark(330,150,.4,1)+spark(420,200,.35,1.6),'0 0 460 300')}
+function art2(){return svg('Peta harta karun yang sobek',bg('#f3dfb0')+'<path class="c" fill="#6aa96a" d="M40 200 L110 90 L180 200Z"/><path class="c" fill="#a9a3b8" d="M330 200 L360 70 L390 200Z"/><path fill="none" stroke-dasharray="3 9" d="M70 250 Q180 200 250 240 T400 230"/><path class="c" fill="#fff0cc" d="M218 0 L238 30 L218 58 L240 88 L220 120 L242 150 L222 184 L240 214 L220 250 L236 290 L270 290 L250 250 L270 214 L252 184 L272 150 L250 120 L270 88 L248 58 L268 30 L246 0Z"/><text class="twinkle" x="408" y="268" font-size="44" fill="#ee5b46" font-family="Baloo 2" font-weight="800">X</text>'+spark(80,50,.5,0))}
+function art3(){var P=[[95,250],[155,250],[305,250],[365,250],[175,196],[285,196]],G=[[230,250],[230,196],[230,142]],o='',i;for(i=0;i<6;i++)o+=ctg(P[i][0],P[i][1]-14,10,stp(P[i][0],P[i][1],G3));for(i=0;i<3;i++)o+=gh('g',stp(G[i][0],G[i][1],G3));return svg('Borobudur dengan stupa kecil',bg(SK)+sun(60,60,20)+cloud(380,50,.8)+R(60,250,340,22,G1)+R(130,196,200,54,G2)+R(190,142,80,54,G1)+o)}
+function art4(){return svg('Candi Mendut dan daun bersembunyi',bg(SK)+sun(60,56,20)+'<circle class="c" cx="70" cy="170" r="46" fill="#62b848"/><circle class="c" cx="392" cy="170" r="46" fill="#62b848"/>'+R(0,254,460,36,GRN)+R(120,140,220,114,G2)+'<polygon class="c" fill="'+G1+'" points="100,140 360,140 320,100 140,100"/><polygon class="c" fill="'+G3+'" points="150,100 310,100 270,64 190,64"/>'+R(205,186,50,68,INK)+lf(84,150,20)+lf(380,150,-30)+lf(226,40,40)+lf(160,215,-20)+lf(300,240,60))}
+function art5(){return svg('Candi Prambanan tanpa puncak',bg(SK)+sun(60,56,20)+cloud(390,48,.8)+R(0,262,460,28,GRN)+tow(130,.8)+tow(330,.8)+tow(230,1.15))}
+var MZ=(function(){var C=8,Rr=5,op={},seen={},st=[[0,Rr-1]],seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}seen['0,'+(Rr-1)]=1;while(st.length){var c=st[st.length-1],n=[[1,0],[-1,0],[0,1],[0,-1]].map(function(d){return[c[0]+d[0],c[1]+d[1]]}).filter(function(p){return p[0]>=0&&p[0]<C&&p[1]>=0&&p[1]<Rr&&!seen[p[0]+','+p[1]]});if(!n.length){st.pop();continue}var p=n[Math.floor(rnd()*n.length)];seen[p[0]+','+p[1]]=1;op[c[0]+','+c[1]+'|'+p[0]+','+p[1]]=1;op[p[0]+','+p[1]+'|'+c[0]+','+c[1]]=1;st.push(p)}return{C:C,R:Rr,op:op}})();
+function art6(){var o='',c,r,k=50,X=30,Y=20;for(r=0;r<MZ.R;r++)for(c=0;c<MZ.C;c++){if(c<MZ.C-1&&!MZ.op[c+','+r+'|'+(c+1)+','+r])o+='<line x1="'+(X+(c+1)*k)+'" y1="'+(Y+r*k)+'" x2="'+(X+(c+1)*k)+'" y2="'+(Y+(r+1)*k)+'" stroke-width="5"/>';if(r<MZ.R-1&&!MZ.op[c+','+r+'|'+c+','+(r+1)])o+='<line x1="'+(X+c*k)+'" y1="'+(Y+(r+1)*k)+'" x2="'+(X+(c+1)*k)+'" y2="'+(Y+(r+1)*k)+'" stroke-width="5"/>'}
+return svg('Labirin menuju gerbang Ratu Boko',bg('#9bd96a')+'<rect class="n" x="30" y="20" width="400" height="250" fill="#fff8e0" opacity=".85"/>'+'<path fill="none" stroke-width="5" d="M30 20 H430 V270 H30Z"/>'+o+'<g class="bob">'+R(433,24,9,44,G1)+R(448,24,9,44,G1)+'<rect class="c" x="430" y="18" width="30" height="9" fill="'+GOLD+'"/></g><g id="tok" class="tk" data-c="0" data-r="4" transform="translate(55 245)"><circle r="15" fill="'+SKIN+'" cy="-5"/><path fill="#3fa5ee" d="M-12 14 Q-12 2 0 2 Q12 2 12 14Z"/><path fill="#4a2a1a" stroke="none" d="M-14 -8 Q-12 -22 0 -21 Q12 -22 14 -8 Q0 -15 -14 -8Z"/></g><rect class="zone" data-k="maze" x="0" y="0" width="460" height="290" fill="transparent" stroke="none"/>')}
+function art7(){return svg('Sungai dan perahu',bg(SK)+sun(66,56,20)+cloud(370,50,.9)+wave(150,9,90,'#2fa0d9','waveB')+wave(172,8,80,'#4db6e8','waveA')+R(0,110,100,180,GRN)+'<circle class="c" cx="40" cy="160" r="14" fill="'+SKIN+'"/>'+R(26,174,28,34,'#3fa5ee')+'<circle class="c" cx="76" cy="166" r="12" fill="'+SKIN+'"/>'+R(64,178,24,30,'#ff7aa8')+gh('g','<g class="sail"><path class="c" fill="'+BRN+'" d="M-60 0 L60 0 Q48 36 20 40 L-20 40 Q-48 36 -60 0Z"/>'+R(-3,-70,6,70,'#8b5a2b')+'<path class="c" fill="#fff0cc" d="M5 -68 Q50 -50 50 -8 L5 -8Z"/></g>','translate(190 190)'))}
+function art8(){return svg('Peti harta karun',bg('#fff3d6')+'<rect class="zone" data-k="gem" x="0" y="0" width="460" height="170" fill="transparent" stroke="none"/><text x="230" y="60" text-anchor="middle" font-size="20" font-weight="800" fill="#b8371c" font-family="Baloo 2" class="n">Ketuk di sini untuk menaruh harta</text>'+R(0,262,460,28,GRN)+chest(230,262,1.5)+spark(90,90,.6,0)+spark(380,110,.5,1))}
+function art9(){return svg('Patung penjaga Dwarapala hanya separuh',bg(SK)+cloud(80,48,.8)+cloud(390,40,.7,1.5)+R(0,262,460,28,GRN)+'<g transform="translate(120 170)">'+grd()+'</g>'+gh('g',grd(),'translate(340 170) scale(-1 1)'))}
+function art10(){return svg('Candi Plaosan dan kembarannya',bg(SK)+sun(60,56,20)+cloud(390,48,.8)+R(0,262,460,28,GRN)+twin(130)+gh('g',twin(330)))}
+function art11(){var d=function(x){return '<rect class="draw" data-k="d" x="'+x+'" y="154" width="190" height="120" rx="8" fill="#fff7e0" stroke-dasharray="7 6"/><text x="'+(x+95)+'" y="172" text-anchor="middle" font-size="13" font-weight="800" fill="#5b5274" class="n">Gambar ceritamu</text>'};return svg('Relief kapal di dinding candi',R(10,8,440,274,BRN,' rx="10"')+R(26,22,408,122,'#fff0cc')+sun(70,60,15)+'<path class="c" fill="'+BRN+'" d="M110 108 L330 100 Q318 130 290 138 L140 138 Q120 126 110 108Z"/>'+R(214,38,7,66,'#8b5a2b')+'<path class="c" fill="#fff6dc" d="M224 42 Q270 56 266 96 L224 96Z"/>'+wave(138,6,70,'#4db6e8','waveA')+d(26)+d(244))}
+function art12(){var Q=[[110,256],[110,226],[150,226],[160,168],[182,122],[212,100],[230,40],[248,100],[278,122],[300,168],[310,226],[350,226],[350,256]],o='';Q.forEach(function(p,i){o+='<g class="act dot" data-k="dot" data-n="'+(i+1)+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="#fff"/><text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" fill="'+INK+'" class="n" font-family="Baloo 2">'+(i+1)+'</text></g>'});return svg('Titik-titik rahasia',bg('#fffaf0')+'<g id="dl"></g>'+o)}
+function art13(){var C=[[10,10,'Buang sampah','di tempatnya',1],[230,10,'Mencoret','dinding candi',0],[10,150,'Memanjat','stupa',0],[230,150,'Mengikuti','papan petunjuk',1]],ic=['<rect class="c" x="76" y="46" width="44" height="50" fill="#4caf50"/><rect class="c" x="70" y="38" width="56" height="10" fill="#7ccf5f"/>','<path fill="none" stroke="#ee5b46" stroke-width="6" d="M70 100 Q90 50 110 96 T150 60"/>','<path class="c" fill="'+G3+'" d="M80 100 Q80 54 108 54 Q136 54 136 100Z"/><circle class="c" cx="150" cy="60" r="9" fill="'+SKIN+'"/>','<rect class="c" x="102" y="50" width="8" height="48" fill="#8b5a2b"/><rect class="c" x="76" y="44" width="62" height="26" fill="#ffd23f"/>'],o='';C.forEach(function(c,i){o+='<g class="act card" data-k="card" data-good="'+c[4]+'"><rect class="c" x="'+c[0]+'" y="'+c[1]+'" width="220" height="130" rx="16" fill="#fff"/><g transform="translate('+(c[0]+12)+' '+(c[1]+6)+')">'+ic[i]+'</g><text x="'+(c[0]+110)+'" y="'+(c[1]+112)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+INK+'" class="n">'+c[2]+' '+c[3]+'</text><g class="chk"><circle cx="'+(c[0]+196)+'" cy="'+(c[1]+24)+'" r="17" fill="#4caf50"/><path fill="none" stroke="#fff" stroke-width="5" d="M'+(c[0]+187)+' '+(c[1]+24)+' l7 7 l12 -14"/></g></g>'});return svg('Pilih perbuatan yang baik',bg('#e8fbf1')+o)}
+function art14(){return svg('Peta lengkap dan piagam penjelajah cilik',bg('#f3dfb0','400')+'<path fill="none" stroke-dasharray="3 9" d="M60 150 Q170 90 230 140 T400 120"/>'+temple(70,200,.35,0)+R(150,128,70,60,G2)+'<g transform="translate(150 70) scale(.5)">'+twin(300)+'</g>'+chest(410,190,.5)+'<g class="n" font-size="13" font-weight="800" fill="'+INK+'"><text x="70" y="226" text-anchor="middle">Borobudur</text><text x="185" y="206" text-anchor="middle">Mendut</text><text x="300" y="206" text-anchor="middle">Prambanan</text><text x="410" y="206" text-anchor="middle">Harta Ratu Boko</text></g>'+R(30,226,400,150,'#fff',' rx="16"')+'<text class="n" x="230" y="262" text-anchor="middle" font-size="22" font-weight="800" fill="#b8371c" font-family="Baloo 2">PIAGAM PENJELAJAH CILIK</text><text class="n" x="230" y="296" text-anchor="middle" font-size="15" font-weight="800" fill="'+INK+'">Hebat! Diberikan kepada:</text><text class="n" id="certname" x="230" y="340" text-anchor="middle" font-size="26" font-weight="800" fill="#3fa5ee" font-family="Baloo 2">Penjelajah Cilik</text>'+spark(60,260,.4,0)+spark(400,360,.4,1),'0 0 460 400')}
+
+var STD='Pilih warna di bawah, lalu ketuk gambar.';
+var PAGES=[
+ {bg:'#bfe6fb',art:artCover},
+ {t:'Peta yang sobek',bg:'#fff4d6',art:art2,hint:'Warnai petanya!',b:'Sari, petanya sobek! Harta karunnya di mana?',s:'Kita cari bareng! **Borobudur** dan **Mendut** ada di **Magelang, Jawa Tengah**. Kamu mau cari harta apa?',ph:'harta...'},
+ {t:'Borobudur',bg:'#dff3ff',art:art3,count:true,hint:'Ketuk stupa untuk menghitung. Lalu ketuk garis putus-putus untuk menggambar 3 stupa yang hilang!',done:'Lengkap! Sekarang ada 9 stupa.',b:'Wah, lonceng batunya banyak sekali!',s:'Itu **stupa**. Borobudur yang asli punya **72 stupa** berlubang dan 1 stupa besar. Di gambar, ada berapa stupa kecil?'},
+ {t:'Candi Mendut',bg:'#e0f6e4',art:art4,hint:'Cari 5 daun yang tersembunyi, lalu warnai!',b:'Ini candi apa? Ada daun nakal bersembunyi!',s:'Ini **Candi Mendut**. Di dalamnya ada 3 arca besar. Letaknya dekat Borobudur. Daun mana yang paling susah dicari?',ph:'daun...'},
+ {t:'Prambanan',bg:'#ffe3dc',art:art5,hint:'Ketuk garis putus-putus untuk melengkapi puncak candinya!',done:'Puncaknya lengkap!',b:'Aduh, puncak candinya hilang!',s:'Prambanan adalah candi **Hindu**. Candi Siwa, yang paling tinggi, tingginya **47 meter**. Kamu mau setinggi apa?',ph:'setinggi...'},
+ {t:'Ratu Boko',bg:'#efe5ff',art:art6,nt:true,hint:'Bantu Bima ke gerbang. Geser atau ketuk petak untuk mengikuti jalan labirin!',b:'Aku mau ke gerbang itu. Lewat mana, ya?',s:'**Ratu Boko** adalah peninggalan kuno di atas bukit, dekat Prambanan. Kamu berani naik bukit?',ph:'berani / takut'},
+ {t:'Menyeberangi sungai',bg:'#d8efff',art:art7,done:'Perahumu berlayar!',hint:'Ketuk garis putus-putus untuk menggambar perahu!',b:'Ada sungai! Bagaimana kita menyeberang?',s:'Pakai perahu! **Sungai Opak** mengalir di dekat Candi Prambanan. Apa nama perahumu?',ph:'nama perahu'},
+ {t:'Peti harta',bg:'#ffeecb',art:art8,hint:'Ketuk peti untuk membukanya. Ketuk bagian atas untuk menaruh hartamu!',b:'Hore, petinya ketemu! Isinya apa, ya?',s:'Tahun **1990**, di Klaten dekat Prambanan, ditemukan harta emas kuno di sawah. Apa harta impianmu?',ph:'harta...'},
+ {t:'Candi Sewu',bg:'#e6f5d3',art:art9,done:'Kembarannya jadi! Warnai, yuk.',hint:'Ketuk garis putus-putus untuk menggambar kembaran sang penjaga, lalu warnai!',b:'Wah, ada penjaga besar! Tapi cuma separuh.',s:'Itu arca **Dwarapala**, penjaga Candi Sewu. Candi Sewu adalah candi Buddha dekat Prambanan. Siapa nama penjagamu?',ph:'nama penjaga'},
+ {t:'Candi Plaosan',bg:'#ffe4cc',art:art10,hint:'Ketuk garis putus-putus untuk menggambar candi kembar!',done:'Candi kembarnya lengkap!',b:'Candi ini mau punya teman. Bisa bantu?',s:'**Candi Plaosan** ada di Klaten, Jawa Tengah. Plaosan terkenal dengan candi utama yang kembar. Siapa sahabat dekatmu?',ph:'nama sahabat'},
+ {t:'Cerita di Dinding',bg:'#ffe0ec',art:art11,nt:true,hint:'Warnai kapalnya. Lalu gambar lanjutan ceritanya dengan jarimu!',b:'Lihat, ada gambar kapal di dinding!',s:'Gambar pahatan di dinding candi disebut **relief**. Di Borobudur ada relief kapal layar. Kapalmu berlayar ke mana?',ph:'ke...'},
+ {t:'Titik Rahasia',bg:'#fff0c4',art:art12,hint:'Hubungkan titik 1 sampai 13 dengan mengetuknya berurutan, lalu warnai!',b:'Ada titik-titik aneh. Ini gambar apa, ya?',s:'Hubungkan sesuai urutan angkanya, Bima! Petunjuk: bentuknya ada di **Borobudur**. Gambar apa itu?',ph:'gambar...'},
+ {t:'Jaga Candi Kita',bg:'#d6f8e8',art:art13,hint:'Ketuk perbuatan yang baik untuk memberi tanda centang!',b:'Aku mau jadi penjaga candi juga!',s:'Candi sudah berumur lebih dari **seribu tahun**. Kita harus merawatnya bersama-sama. Apa yang akan kamu lakukan?',ph:'aku akan...'},
+ {t:'Penjelajah Cilik',bg:'#bfe6fb',art:art14,hint:'Warnai peta lengkap, lalu tulis namamu di sampul!',last:true,b:'Petanya sudah lengkap! Kita berhasil!',s:'**Borobudur** dan **Prambanan** adalah Warisan Dunia. Ayo kita jaga!\nAku janji',ph:'janjimu...'}
+];
+var N=PAGES.length;
+/* ---------- efek suara ---------- */
+var AC=null,unlocked=false,muted=store.get('mute')==='1';
+['pointerdown','keydown'].forEach(function(n){document.addEventListener(n,function(){unlocked=true},true)});
+function ctx(){if(!unlocked)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,ty,v,f2){var c=ctx();if(!c||muted)return;var o=c.createOscillator(),g=c.createGain(),n=c.currentTime+t;o.type=ty||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v||.1,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(c.destination);o.start(n);o.stop(n+d+.03)}
+function noise(t,d,f,v){var c=ctx();if(!c||muted)return;var n=c.currentTime+t,b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0),i;for(i=0;i<a.length;i++)a[i]=Math.random()*2-1;var s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(n)}
+function arp(a,gap,ty,v){a.forEach(function(f,i){tone(f,i*gap,.22,ty||'triangle',v||.1)})}
+var SFX={
+ pop:function(){tone(520,0,.13,'sine',.14,240)},
+ swatch:function(){tone(700,0,.07,'triangle',.09,900)},
+ tick:function(n){tone(380+n*60,0,.12,'triangle',.13)},
+ win:function(){arp([523,659,784,1047],.11)},
+ sparkle:function(){tone(1320,0,.15,'sine',.09);tone(1760,.08,.2,'sine',.08);tone(2200,.16,.25,'sine',.06)},
+ splash:function(){noise(0,.35,900,.1);tone(300,0,.2,'sine',.07,180)},
+ chest:function(){tone(180,0,.3,'sawtooth',.05,120);setTimeout(SFX.sparkle,160)},
+ coin:function(){tone(988,0,.07,'square',.05);tone(1319,.07,.25,'square',.05)},
+ blip:function(d){tone(440+d*45,0,.1,'sine',.13)},
+ bad:function(){tone(200,0,.25,'sawtooth',.07,120)},
+ good:function(){tone(660,0,.1,'triangle',.12);tone(880,.1,.18,'triangle',.12)},
+ step:function(){tone(330,0,.06,'sine',.08,420)},
+ page:function(){noise(0,.25,1400,.05);setTimeout(function(){tone(600,0,.1,'sine',.07,400)},220)},
+ fan:function(){arp([523,659,784,1047,1319,1568],.1,'triangle',.11)}
+};
+function sfx(k,a){try{if(SFX[k])SFX[k](a)}catch(e){}}
+/*MUSIC-START*/
+/* ---------- musik ceria untuk anak & suara alam (semua dibuat lewat kode, tanpa file audio, bebas hak cipta) ---------- */
+var MB=null,AB=null,WG=null,NB=null,MUS={on:false,timer:null,next:0,step:0,mood:'calm',amb:'',bt:null};
+var PENT=[0,2,4,7,9]; /* tangga nada pentatonik mayor: Do Re Mi Sol La, enak didengar anak */
+function pf(base,d){var o=Math.floor(d/5),k=((d%5)+5)%5;return base*Math.pow(2,(PENT[k]+12*o)/12)}
+var _=null;
+/* melodi asli, 4 birama per pola (satu langkah = seperdelapan), null = diam */
+var PA=[2,_,3,_,4,_,3,2, 0,_,2,_,3,_,_,_, 2,_,3,_,4,_,5,4, 3,_,2,_,0,_,_,_],
+    PB=[4,4,3,2,4,_,_,_, 3,3,2,0,3,_,_,_, 2,3,4,5,4,3,2,_, 3,_,2,_,0,_,_,_],
+    PC=[5,_,4,_,3,_,4,5, 4,_,2,_,3,_,_,_, 0,2,3,2,0,2,3,_, 2,_,0,_,0,_,_,_],
+    PATS=[PA,PB,PA,PC],
+    CH=[0,5,7,0]; /* akar nada bas tiap birama: C, F, G, C */
+var MOODS={
+ calm:{bpm:100,base:261.63,bass:1,shk:0,hi:0,vol:1,sus:.5},
+ adv:{bpm:128,base:293.66,bass:1,shk:1,hi:0,vol:1,sus:.35},
+ river:{bpm:84,base:261.63,bass:.6,shk:0,hi:0,vol:.8,sus:.8},
+ treasure:{bpm:108,base:329.63,bass:1,shk:1,hi:1,vol:1,sus:.5},
+ finale:{bpm:124,base:349.23,bass:1,shk:1,hi:1,vol:1,sus:.45}
+};
+var MOOD_OF=['calm','calm','calm','calm','calm','adv','river','treasure','calm','calm','river','calm','calm','finale'];
+var AMB_OF=['birds','birds','birds','birds','birds','','water','birds','birds','birds','water','birds','birds',''];
+/* xilofon mainan: nada kayu yang imut dan pendek */
+function xyloAt(f,n,d,v,dest){
+ var c=AC,P=[[1,1,1],[4,.22,.3]],i,o,g;
+ for(i=0;i<2;i++){
+  o=c.createOscillator();g=c.createGain();o.type='sine';o.frequency.value=f*P[i][0];
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v*P[i][1],n+.006);g.gain.exponentialRampToValueAtTime(.0001,n+d*P[i][2]+.04);
+  o.connect(g);g.connect(dest||MB||c.destination);o.start(n);o.stop(n+d*P[i][2]+.08);
+ }
+}
+/* bas petik seperti ukulele besar */
+function bassAt(f,n,d,v){
+ var c=AC,i,o,g,P=[['triangle',1,1],['sine',2,.35]];
+ for(i=0;i<2;i++){
+  o=c.createOscillator();g=c.createGain();o.type=P[i][0];o.frequency.value=f*P[i][1];
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v*P[i][2],n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);
+  o.connect(g);g.connect(MB);o.start(n);o.stop(n+d+.05);
+ }
+}
+/* kerincingan kecil */
+function shakeAt(n,v){
+ var c=AC;
+ if(!NB){NB=c.createBuffer(1,Math.ceil(c.sampleRate*.08),c.sampleRate);var a=NB.getChannelData(0),i;for(i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ var s=c.createBufferSource(),h=c.createBiquadFilter(),g=c.createGain();
+ s.buffer=NB;h.type='highpass';h.frequency.value=6000;
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.006);g.gain.exponentialRampToValueAtTime(.0001,n+.07);
+ s.connect(h);h.connect(g);g.connect(MB);s.start(n);
+}
+function musTick(){
+ var c=AC;if(!c||muted||!MUS.on)return;
+ var m=MOODS[MUS.mood]||MOODS.calm,st=60/m.bpm/2;
+ if(MUS.next<c.currentTime)MUS.next=c.currentTime+.05;
+ while(MUS.next<c.currentTime+.4){
+  var s=MUS.step,i=s%32,bar=Math.floor(i/8),k=i%8,d=PATS[Math.floor(s/32)%4][i],t=MUS.next;
+  if(d!==null){xyloAt(pf(m.base,d),t,m.sus,.12*m.vol);if(m.hi)xyloAt(pf(m.base,d+5),t,.5,.04)}
+  if(k===0||k===4)bassAt(m.base/2*Math.pow(2,(CH[bar]+(k===4?7:0))/12),t,.3,.16*m.bass);
+  if(m.shk&&k%2===1)shakeAt(t,.03);
+  MUS.next+=st;MUS.step++;
+ }
+}
+function chirp(){
+ MUS.bt=null;
+ var c=AC;if(!c||muted||!MUS.on||MUS.amb!=='birds')return;
+ var n=c.currentTime+.02,f=2400+Math.random()*1600,k=2+Math.floor(Math.random()*3),i,o,g,t;
+ for(i=0;i<k;i++){
+  t=n+i*.11;o=c.createOscillator();g=c.createGain();o.type='sine';
+  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.35,t+.07);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+  o.connect(g);g.connect(AB);o.start(t);o.stop(t+.12);
+ }
+ MUS.bt=setTimeout(chirp,2500+Math.random()*4500);
+}
+function makeWater(c){
+ var len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),a=b.getChannelData(0),i,last=0;
+ for(i=0;i<len;i++){last=(last+(Math.random()*2-1)*.06)/1.02;a[i]=last*3}
+ var s=c.createBufferSource(),lp=c.createBiquadFilter(),lfo=c.createOscillator(),lg=c.createGain();
+ s.buffer=b;s.loop=true;lp.type='lowpass';lp.frequency.value=900;
+ WG=c.createGain();WG.gain.value=0;
+ lfo.frequency.value=.35;lg.gain.value=.012;lfo.connect(lg);lg.connect(WG.gain);
+ s.connect(lp);lp.connect(WG);WG.connect(AB);s.start();lfo.start();
+}
+function setAmb(){
+ var c=AC;if(!c)return;
+ if(MUS.amb==='water'&&!WG)makeWater(c);
+ if(WG)WG.gain.setTargetAtTime(MUS.on&&!muted&&MUS.amb==='water'?.05:0,c.currentTime,.4);
+ if(MUS.bt){clearTimeout(MUS.bt);MUS.bt=null}
+ if(MUS.on&&!muted&&MUS.amb==='birds')MUS.bt=setTimeout(chirp,900);
+}
+function startMusic(){
+ var c=AC;if(!c)return;
+ if(!MB){MB=c.createGain();MB.gain.value=0;MB.connect(c.destination);AB=c.createGain();AB.gain.value=1;AB.connect(c.destination)}
+ MB.gain.cancelScheduledValues(c.currentTime);MB.gain.setTargetAtTime(.6,c.currentTime,.15);
+ if(!MUS.on){MUS.on=true;MUS.next=c.currentTime+.15;MUS.step=0}
+ if(!MUS.timer)MUS.timer=setInterval(musTick,120);
+ musTick();setAmb();
+}
+function stopMusic(){
+ var c=AC;MUS.on=false;
+ if(MUS.timer){clearInterval(MUS.timer);MUS.timer=null}
+ if(c&&MB){MB.gain.cancelScheduledValues(c.currentTime);MB.gain.setTargetAtTime(0,c.currentTime,.05)}
+ setAmb();
+}
+function musicSync(){
+ var c=ctx();if(!c)return;
+ if(muted){stopMusic();return}
+ startMusic();
+}
+function setMood(i){
+ MUS.mood=MOOD_OF[i]||'calm';MUS.amb=AMB_OF[i]||'';
+ if(MUS.on)setAmb();
+}
+['pointerdown','click','touchend'].forEach(function(n){document.addEventListener(n,musicSync,true)});
+document.addEventListener('visibilitychange',function(){
+ if(!AC)return;
+ if(document.hidden)AC.suspend();else if(!muted)AC.resume();
+});
+/* efek suara yang lucu dan lembut untuk anak */
+function C2(){var c=ctx();return(c&&!muted)?c:null}
+function oscE(ty,f1,f2,n,d,v){
+ var c=AC,o=c.createOscillator(),g=c.createGain();
+ o.type=ty;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);
+ o.connect(g);g.connect(c.destination);o.start(n);o.stop(n+d+.03);
+}
+function xs(d,t,v,dur,base){var c=AC;xyloAt(pf(base||523.25,d),c.currentTime+.01+t,dur||.5,v||.13,c.destination)}
+SFX.pop=function(){var c=C2();if(!c)return;oscE('sine',420,950,c.currentTime,.1,.14)};
+SFX.swatch=function(){if(!C2())return;xs(2+Math.floor(Math.random()*5),0,.11,.3)};
+SFX.tick=function(n){if(!C2())return;xs((n||0)%10,0,.14,.4)};
+SFX.blip=function(d){if(!C2())return;xs(((d||0)%8)+1,0,.13,.35)};
+SFX.good=function(){if(!C2())return;xs(2,0,.13,.35);xs(4,.1,.13,.5)};
+SFX.win=function(){if(!C2())return;[0,1,2,3,5].forEach(function(d,k){xs(d,k*.09,.12,.5)})};
+SFX.bad=function(){var c=C2();if(!c)return;var n=c.currentTime;oscE('sine',330,200,n,.3,.1)};
+SFX.step=function(){var c=C2();if(!c)return;oscE('sine',330,460,c.currentTime,.07,.08)};
+SFX.coin=function(){if(!C2())return;xs(0,0,.1,.3,1046.5);xs(3,.08,.1,.6,1046.5)};
+SFX.sparkle=function(){if(!C2())return;[10,12,14,13,15].forEach(function(d,k){xs(d,k*.06,.06,.5)})};
+SFX.chest=function(){var c=C2();if(!c)return;oscE('triangle',170,110,c.currentTime,.35,.05);setTimeout(SFX.sparkle,220)};
+SFX.page=function(){if(!C2())return;noise(0,.22,1400,.04);xs(5,.14,.07,.3)};
+SFX.fan=function(){var c=C2();if(!c)return;[0,1,2,3,4,5,6,7].forEach(function(d,k){xs(d,k*.075,.12,.6)});[5,7,9].forEach(function(d){xs(d,.7,.1,1.2)});oscE('sine',500,1500,c.currentTime+.1,.5,.06)};
+/*MUSIC-END*/
+(function(){var mb=document.createElement('button');mb.className='ibtn';mb.type='button';mb.id='mute';mb.setAttribute('aria-label','Suara hidup atau mati');
+ function ic(){mb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7"/>')+'</svg>'}
+ ic();mb.addEventListener('click',function(){muted=!muted;store.set('mute',muted?'1':'0');ic();sfx('pop');musicSync()});
+ document.getElementById('reset').parentNode.appendChild(mb)})();
+
+/* ---------- membangun teks kata demi kata ---------- */
+function words(text,next){
+  var out=[],segs=text.split('**'),i,isB;
+  for(i=0;i<segs.length;i++){
+    isB=i%2===1;
+    segs[i].split(/(\s+)/).forEach(function(tok){
+      if(!tok)return;
+      if(/^\s+$/.test(tok)){out.push({sp:tok.indexOf('\n')>=0?'<br>':' '});return}
+      var h=isB?'<b>'+tok+'</b>':tok,last=out[out.length-1];
+      if(last&&!last.sp){last.h+=h}else{out.push({h:h})}
+    });
+  }
+  return out.map(function(w){return w.sp?w.sp:'<span class="w" style="--i:'+next()+'">'+w.h+'</span>'}).join('');
+}
+function blankHTML(id,ph,numeric){
+  var wch=numeric?4:Math.max(8,(ph||'ketik di sini').length+2);
+  return '<input class="blank" style="width:'+wch+'ch" id="'+id+'" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="'+(numeric?2:40)+'"'+(numeric?' inputmode="numeric"':'')+' placeholder="'+(numeric?'?':(ph||'ketik di sini'))+'" aria-label="Isi jawabanmu">';
+}
+function pageHTML(p,i){
+  var n=0,nx=function(){return n++};
+  var wb=words(p.b,nx),startS=n+4;
+  n=startS;
+  var ws=words(p.s,nx);
+  var tail=p.noblank?'':'<span class="w" style="--i:'+(n++)+'"> '+blankHTML('ans-'+i,p.ph,p.count)+'</span>';
+  var hint=p.hintHTML?'<p class="hint">'+p.hintHTML+'</p>':'<p class="hint">'+p.hint+'</p>';
+  var wrap=p.last?'<div class="end" id="end"><p id="hebat">Tamat, kamu hebat!</p><button class="btn ghost" id="again" type="button">Baca lagi dari awal</button></div>':'';
+  return '<div class="inner">'+
+   '<div class="ph"><h2>'+p.t+'</h2></div>'+
+   '<div class="art'+(p.nt?' nt':'')+'">'+p.art()+'<div class="toast" role="status"></div></div>'+
+   hint+
+   '<div class="row bima" style="--cd:300ms">'+chr('bima',p.last?'wave':'')+'<div class="bubble" style="--bd:200ms">'+wb+'</div></div>'+
+   '<div class="row sari" style="--cd:'+(startS*55+250)+'ms">'+'<div class="bubble" style="--bd:'+(startS*55+250)+'ms">'+ws+tail+'</div>'+chr('sari',p.last?'wave':'')+'</div>'+
+   wrap+'</div>';
+}
+function coverHTML(p){
+  var n=0,nx=function(){return n++};
+  var w1=words('Halo! Aku Bima, ini Sari.',nx);n+=3;var w2=words('Ayo cari harta karun!',nx);
+  return '<div class="inner">'+
+   '<p class="kicker">BUKU MEWARNAI &amp; MENGGAMBAR</p>'+
+   '<h1 class="cover-title">Berburu Harta Karun Candi</h1>'+
+   '<div class="art bare">'+p.art()+'</div>'+
+   '<div class="row bima">'+chr('bima','wave')+'<div class="bubble" style="--bd:200ms">'+w1+'</div></div>'+
+   '<div class="row sari"><div class="bubble" style="--bd:900ms">'+w2+'</div>'+chr('sari','wave')+'</div>'+
+   '<div class="owner"><label for="ans-0">Buku ini punya:</label><input id="ans-0" type="text" maxlength="24" autocomplete="off" placeholder="tulis namamu"></div>'+
+   '<button class="btn" id="start" type="button">Mulai berburu <span class="swipe" aria-hidden="true">\u203A</span></button>'+
+   '</div>';
+}
+
+/* ---------- merakit ---------- */
+var pagesEl=$('#pages'),pageEls=[],cur=-1;
+PAGES.forEach(function(p,i){
+  var sec=document.createElement('section');
+  sec.className='page';
+  sec.style.setProperty('--pbg',p.bg);
+  sec.dataset.i=i;
+  sec.setAttribute('aria-label',p.t||'Sampul');
+  sec.innerHTML=i===0?coverHTML(p):pageHTML(p,i);
+  pagesEl.appendChild(sec);
+  pageEls.push(sec);
+  $$('.c',sec).forEach(function(el){el.dataset.f=el.getAttribute('fill')||''});
+});
+$$('input[id^="ans-"]').forEach(function(inp){
+  var pg=PAGES[+inp.id.split('-')[1]];
+  if(!(pg&&pg.count)){var v=store.get(inp.id);if(v)inp.value=v}
+  inp.addEventListener('input',function(){if(!(pg&&pg.count))store.set(inp.id,inp.value)});
+});
+
+/* palet */
+var pal=$('#pal');
+COLORS.forEach(function(c,k){
+  var b=document.createElement('button');
+  b.type='button';b.className='sw';b.style.background=c[1];
+  b.setAttribute('aria-label',c[0]);b.setAttribute('aria-pressed',k===0?'true':'false');
+  b.addEventListener('click',function(){
+    color=c[1];sfx('swatch');
+    $$('.sw',pal).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  });
+  pal.appendChild(b);
+});
+
+/* ---------- navigasi ---------- */
+var bar=$('#bar'),cnt=$('#cnt'),prev=$('#prev'),next=$('#next');
+function go(i){
+  i=Math.max(0,Math.min(N-1,i));
+  pagesEl.scrollTo({left:i*pagesEl.clientWidth,behavior:reduce?'auto':'smooth'});
+}
+function activate(i){
+  if(i===cur)return;
+  cur=i;
+  pageEls.forEach(function(p,k){p.classList.toggle('active',k===i)});
+  document.body.style.setProperty('--bg',PAGES[i].bg);
+  bar.style.width=((i+1)/N*100)+'%';
+  cnt.textContent=(i+1)+'/'+N;
+  prev.disabled=i===0;next.disabled=i===N-1;
+  setMood(i);
+  sfx('page');if(PAGES[i].last)finale();
+}
+prev.addEventListener('click',function(){go(cur-1)});
+next.addEventListener('click',function(){go(cur+1)});
+document.addEventListener('keydown',function(e){
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight')go(cur+1);
+  if(e.key==='ArrowLeft')go(cur-1);
+});
+window.addEventListener('resize',function(){pagesEl.scrollTo({left:cur*pagesEl.clientWidth,behavior:'auto'})});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting&&en.intersectionRatio>=.6)activate(+en.target.dataset.i)});
+  },{root:pagesEl,threshold:[.6]});
+  pageEls.forEach(function(p){io.observe(p)});
+}
+$('#start').addEventListener('click',function(){go(1)});
+$('#again').addEventListener('click',function(){go(0)});
+activate(0);
+
+/* ---------- ketuk gambar ---------- */
+function tapAnim(el){
+  el.classList.remove('tap');
+  void el.getBoundingClientRect();
+  el.classList.add('tap');
+}
+function toast(page,msg){
+  var t=$('.toast',page);
+  if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2400);
+}
+function countTap(page,svgEl,ct){
+  var set=page._counted||(page._counted=[]);
+  if(set.indexOf(ct)>=0)return;
+  set.push(ct);
+  var n=set.length,bx=+ct.dataset.bx,by=+ct.dataset.by,r=+(ct.dataset.br||10);
+  var g=document.createElementNS(NS,'g');
+  g.setAttribute('class','badge');
+  g.innerHTML='<circle cx="'+bx+'" cy="'+by+'" r="'+r+'" fill="#fff"/><text x="'+bx+'" y="'+by+'" text-anchor="middle" dominant-baseline="central" font-size="'+(r*1.3)+'">'+n+'</text>';
+  svgEl.appendChild(g);
+  var inp=$('input.blank',page);
+  if(inp&&PAGES[+page.dataset.i].count)inp.value=n;
+  var total=$$('.ct',svgEl).length;
+  sfx('tick',n);if(n===total){sfx('win');toast(page,'Betul! Ada '+total+'.')}
+}
+function plantFlower(svgEl,e){
+  var page=svgEl.closest('.page');
+  var pt=svgEl.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  var p=pt.matrixTransform(svgEl.getScreenCTM().inverse());
+  var old=$$('.flower',svgEl);
+  if(old.length>=14)old[0].remove();
+  var g=document.createElementNS(NS,'g');
+  g.setAttribute('class','flower');
+  g.setAttribute('transform','translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')');
+  var petals='',k,a;
+  for(k=0;k<5;k++){a=(k*72-90)*Math.PI/180;petals+='<circle cx="'+(7*Math.cos(a)).toFixed(1)+'" cy="'+(-32+7*Math.sin(a)).toFixed(1)+'" r="5.5" fill="'+color+'" stroke-width="2"/>'}
+  g.innerHTML='<g class="grow"><path d="M0 0 Q-4 -16 0 -30" fill="none" stroke="#3f9b2f" stroke-width="3.5"/><path d="M-1 -12 q-12 -2 -14 -12 q12 0 14 12z" fill="#62b848" stroke-width="2"/>'+petals+'<circle cx="0" cy="-32" r="4.5" fill="#ffd23f" stroke-width="2"/></g>';
+  svgEl.appendChild(g);
+  if(!svgEl.classList.contains('awake')){
+    svgEl.classList.add('awake');
+    toast(page,'Wah, candinya bangun!');
+  }
+}
+pagesEl.addEventListener('click',function(e){
+  var svgEl=e.target.closest('.art svg');
+  if(!svgEl)return;
+  var page=e.target.closest('.page');
+  if(e.target.closest('.plant')){plantFlower(svgEl,e);return}
+  var ct=e.target.closest('.ct');
+  var c=ct?(ct.matches('.c')?ct:ct.querySelector('.c')):e.target.closest('.c');
+  if(c){c.style.fill=color;tapAnim(ct||c);sfx('pop')}
+  if(ct)countTap(page,svgEl,ct);
+});
+pagesEl.addEventListener('animationend',function(e){
+  if(e.animationName==='tap')e.target.classList.remove('tap');
+});
+
+/* ---------- permainan di tiap halaman ---------- */
+function pt(sv,e){var q=sv.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(sv.getScreenCTM().inverse())}
+function mk(t,a,h){var g=document.createElementNS(NS,t),k;for(k in a)g.setAttribute(k,a[k]);if(h)g.innerHTML=h;return g}
+pagesEl.addEventListener('click',function(e){
+  var sv=e.target.closest('.art svg');if(!sv)return;
+  var page=sv.closest('.page'),i=+page.dataset.i,a=e.target.closest('.act'),z=e.target.closest('.zone');
+  if(z&&z.dataset.k==='gem'){e.stopPropagation();sfx('coin');var p=pt(sv,e),n=(page._g=(page._g||0)+1)%3,s=[ '<circle r="12" fill="#ffd23f"/><circle r="6" fill="#f2c14e"/>','<path d="M0 -15 L13 0 L0 15 L-13 0Z" fill="'+color+'"/>','<path d="M0 -16 L5 -5 L16 -4 L8 4 L10 15 L0 9 L-10 15 L-8 4 L-16 -4 L-5 -5Z" fill="#ffe27a"/>'][n];sv.appendChild(mk('g',{transform:'translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')'},'<g class="grow">'+s+'</g>'));return}
+  if(!a)return;var k=a.dataset.k;
+  if(k==='g'){if(!a.classList.contains('ghost'))return;e.stopPropagation();a.classList.remove('ghost');a.classList.add('reveal');sfx(a.querySelector('.sail')?'splash':'sparkle');var sl=a.querySelector('.sail');if(sl)sl.classList.add('cross');$$('.c',a).forEach(function(c){c.dataset.f=c.getAttribute('fill')});if(!$('.ghost',sv)&&PAGES[i].done){setTimeout(function(){sfx('win')},250);toast(page,PAGES[i].done)}return}
+  if(k==='chest'){e.stopPropagation();sv.classList.toggle('open');sfx('chest');if(sv.classList.contains('open'))toast(page,'Peti terbuka! Ketuk bagian atas.');return}
+  if(k==='dot'){e.stopPropagation();var d=+a.dataset.n,c=page._dn||0,P=a.querySelector('circle');if(d!==c+1){a.classList.add('shk');setTimeout(function(){a.classList.remove('shk')},400);sfx('bad');toast(page,'Cari angka '+(c+1)+' dulu, ya!');return}
+    page._dn=d;sfx('blip',d);P.setAttribute('fill',color);var L=$('#dl',sv),pc=$$('.dot',sv)[d-2];
+    if(pc){var q=pc.querySelector('circle'),r=P;L.appendChild(mk('line',{x1:q.getAttribute('cx'),y1:q.getAttribute('cy'),x2:r.getAttribute('cx'),y2:r.getAttribute('cy'),'stroke-width':5}))}
+    if(d===13){var D=$$('.dot circle',sv),f=D[0];L.appendChild(mk('line',{x1:D[12].getAttribute('cx'),y1:D[12].getAttribute('cy'),x2:f.getAttribute('cx'),y2:f.getAttribute('cy'),'stroke-width':5}));var sh=mk('path',{class:'c reveal',fill:'#ffe9a8','data-f':'#ffe9a8',d:'M'+D.map(function(c){return c.getAttribute('cx')+' '+c.getAttribute('cy')}).join(' L')+'Z'});L.parentNode.insertBefore(sh,L);setTimeout(function(){sfx('win')},200);toast(page,'Itu stupa! Yuk, warnai.')}
+    return}
+  if(k==='card'){e.stopPropagation();if(a.classList.contains('on'))return;if(a.dataset.good==='1'){a.classList.add('on');var m=$$('.card.on',sv).length;sfx(m===2?'win':'good');toast(page,m===2?'Hebat, kamu penjaga candi!':'Betul, itu perbuatan baik!')}else{a.classList.add('shk');setTimeout(function(){a.classList.remove('shk')},400);sfx('bad');toast(page,'Jangan ya, itu merusak candi!')}}
+});
+/* labirin dan menggambar */
+function mazeAt(sv,e){var t=$('#tok',sv);if(!t)return;var p=pt(sv,e),tc=Math.floor((p.x-30)/50),tr=Math.floor((p.y-20)/50),c=+t.dataset.c,r=+t.dataset.r;
+  if(Math.abs(tc-c)+Math.abs(tr-r)!==1||!MZ.op[c+','+r+'|'+tc+','+tr])return;
+  t.dataset.c=tc;t.dataset.r=tr;sfx('step');t.setAttribute('transform','translate('+(55+tc*50)+' '+(245-(4-tr)*50)+')');
+  if(tc===MZ.C-1&&tr===0){sfx('win');toast(sv.closest('.page'),'Sampai di gerbang! Hore!')}}
+var drawing=null;
+pagesEl.addEventListener('pointerdown',function(e){var sv=e.target.closest('.art svg');if(!sv)return;
+  if(e.target.closest('.zone[data-k="maze"]')){drawing='m';mazeAt(sv,e);return}
+  var d=e.target.closest('.draw');if(d){var p=pt(sv,e),bx=d.getBBox();drawing={sv:sv,bx:bx,el:mk('path',{d:'M'+p.x+' '+p.y,fill:'none',stroke:color,'stroke-width':5,'pointer-events':'none'})};sv.appendChild(drawing.el)}});
+pagesEl.addEventListener('pointermove',function(e){if(!drawing)return;var sv=e.target.closest('.art svg');
+  if(drawing==='m'){if(sv)mazeAt(sv,e);return}
+  var p=pt(drawing.sv,e),b=drawing.bx;if(p.x<b.x||p.x>b.x+b.width||p.y<b.y||p.y>b.y+b.height)return;drawing.el.setAttribute('d',drawing.el.getAttribute('d')+' L'+p.x.toFixed(1)+' '+p.y.toFixed(1))});
+document.addEventListener('pointerup',function(){drawing=null});
+/* ulangi warna halaman */
+$('#reset').addEventListener('click',function(){
+  var page=pageEls[cur],p=PAGES[cur],a=$('.art',page);if(!p.art||cur===0)return;
+  sfx('pop');a.innerHTML=p.art()+'<div class="toast" role="status"></div>';
+  $$('.c',a).forEach(function(el){el.dataset.f=el.getAttribute('fill')||''});
+  page._counted=[];page._dn=0;page._g=0;
+  if(p.count){var inp=$('input.blank',page);if(inp)inp.value=''}
+});
+
+/* ---------- penutup ---------- */
+function finale(){
+  var name='';
+  var inp=$('#ans-0');
+  if(inp)name=inp.value.trim();
+  sfx('fan');var cn=$('#certname');if(cn)cn.textContent=name||'Penjelajah Cilik';$('#hebat').textContent=name?('Tamat. Hebat, '+name+'!'):'Tamat, kamu hebat!';
+  if(reduce)return;
+  var box=document.createElement('div');
+  box.className='confetti';
+  var cols=COLORS.map(function(c){return c[1]}),i,s;
+  for(i=0;i<42;i++){
+    s=document.createElement('i');
+    s.style.left=(Math.random()*100)+'%';
+    s.style.background=cols[i%cols.length];
+    s.style.animationDuration=(2.2+Math.random()*2)+'s';
+    s.style.animationDelay=(Math.random()*.8)+'s';
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){box.remove()},5400);
+}
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
